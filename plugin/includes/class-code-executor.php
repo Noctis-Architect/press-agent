@@ -39,6 +39,12 @@ class PressAgent_Code_Executor {
      * @return true|WP_Error
      */
     public static function validate_php_syntax( $code ) {
+        // Shared hosts often disable exec(); calling it there is a fatal error
+        // that surfaced as a bare REST 500. Fall back to PHP's own parser.
+        if ( ! self::can_exec() ) {
+            return self::validate_php_syntax_with_tokenizer( $code );
+        }
+
         // Prepare temporary file for syntax check
         $temp_file = tempnam( sys_get_temp_dir(), 'pa_syntax_' );
         if ( false === $temp_file ) {
@@ -54,9 +60,50 @@ class PressAgent_Code_Executor {
 
         if ( 0 !== $ret_code ) {
             $err_str = implode( "\n", $output );
+            // No php CLI available (e.g. "php: not found"): use the parser instead.
+            if ( 127 === (int) $ret_code ) {
+                return self::validate_php_syntax_with_tokenizer( $code );
+            }
             return new WP_Error( 'syntax_error', 'PHP Syntax Validation Failed: ' . $err_str, array( 'status' => 400 ) );
         }
 
+        return true;
+    }
+
+    /**
+     * Whether exec() can be called on this host.
+     *
+     * @return bool
+     */
+    private static function can_exec() {
+        if ( ! function_exists( 'exec' ) || ! is_callable( 'exec' ) ) {
+            return false;
+        }
+        $disabled = array_map( 'trim', explode( ',', strtolower( (string) ini_get( 'disable_functions' ) ) ) );
+        return ! in_array( 'exec', $disabled, true );
+    }
+
+    /**
+     * Syntax check without a shell: parse the code with token_get_all() in
+     * TOKEN_PARSE mode, which throws ParseError on invalid code and never
+     * executes anything.
+     *
+     * @param string $code Raw PHP code (with its opening tag).
+     * @return true|WP_Error
+     */
+    private static function validate_php_syntax_with_tokenizer( $code ) {
+        if ( ! function_exists( 'token_get_all' ) || ! defined( 'TOKEN_PARSE' ) ) {
+            return true; // Nothing to validate with; execution will still be guarded.
+        }
+        try {
+            token_get_all( $code, TOKEN_PARSE );
+        } catch ( ParseError $e ) {
+            return new WP_Error(
+                'syntax_error',
+                'PHP Syntax Validation Failed: ' . $e->getMessage() . ' on line ' . $e->getLine(),
+                array( 'status' => 400 )
+            );
+        }
         return true;
     }
 
@@ -256,14 +303,24 @@ class PressAgent_Code_Executor {
             return new WP_Error( 'god_mode_disabled', 'God Mode is disabled.', array( 'status' => 403 ) );
         }
 
-        $validation = self::validate_php_syntax( '<?php ' . $code );
+        // Accept snippets with or without an opening tag, as documented.
+        $source = ltrim( $code );
+        if ( 0 !== stripos( $source, '<?php' ) ) {
+            $source = '<?php ' . $code;
+        }
+
+        try {
+            $validation = self::validate_php_syntax( $source );
+        } catch ( Throwable $t ) {
+            return new WP_Error( 'validation_failed', 'Snippet validation failed: ' . $t->getMessage(), array( 'status' => 500 ) );
+        }
         if ( is_wp_error( $validation ) ) {
             return $validation;
         }
 
         try {
             ob_start();
-            $return_val = eval( '?>' . $code );
+            $return_val = eval( '?>' . $source );
             $output = ob_get_clean();
 
             return array(

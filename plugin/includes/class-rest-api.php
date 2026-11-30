@@ -642,6 +642,25 @@ class PressAgent_REST_API {
             'permission_callback' => function( $request ) { return PressAgent_Auth::has_scope( $request, 'code:execute' ); }
         ) );
 
+        // Self-update PressAgent from its GitHub repository (same flow as the
+        // "Update now" button on the PressAgent settings page).
+        register_rest_route( $namespace, '/system/self-update', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => function( $request ) {
+                if ( ! class_exists( 'PressAgent_Updater' ) ) {
+                    return new WP_Error( 'not_found', 'Updater class not found.', array( 'status' => 500 ) );
+                }
+                $params = $request->get_json_params();
+                $info   = PressAgent_Updater::check_update( true );
+                if ( empty( $info['has_update'] ) && empty( $params['force'] ) ) {
+                    return rest_ensure_response( array( 'success' => true, 'updated' => false, 'message' => 'PressAgent is already up to date.', 'info' => $info ) );
+                }
+                $res = PressAgent_Updater::perform_update();
+                return is_wp_error( $res ) ? $res : rest_ensure_response( array_merge( array( 'updated' => true ), $res ) );
+            },
+            'permission_callback' => function( $request ) { return PressAgent_Auth::has_scope( $request, 'plugins:write' ); }
+        ) );
+
         register_rest_route( $namespace, '/code/run', array(
             'methods' => WP_REST_Server::CREATABLE,
             'callback' => function( $request ) {

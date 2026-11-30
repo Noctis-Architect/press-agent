@@ -135,6 +135,10 @@ export class WPClient {
     return this.request("/pressagent/v1/plugins/toggle", "POST", { plugin, action });
   }
 
+  async selfUpdate(force = false) {
+    return this.request("/pressagent/v1/system/self-update", "POST", { force });
+  }
+
   async updatePlugin(plugin: string) {
     return this.request("/pressagent/v1/plugins/update", "POST", { plugin });
   }
