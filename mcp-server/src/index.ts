@@ -34,7 +34,7 @@ async function main() {
   const server = new Server(
     {
       name: "pressagent",
-      version: "1.2.1"
+      version: "1.2.2"
     },
     {
       capabilities: {

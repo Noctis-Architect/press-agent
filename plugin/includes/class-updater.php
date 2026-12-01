@@ -132,14 +132,18 @@ class PressAgent_Updater {
             $release_data = json_decode( wp_remote_retrieve_body( $release_response ), true );
             if ( ! empty( $release_data['tag_name'] ) ) {
                 $tag_version = ltrim( $release_data['tag_name'], 'vV' );
-                if ( version_compare( $tag_version, $remote_version, '>' ) ) {
+                // Only download the release archive when it is at least as new
+                // as the branch. An older release used to win here, so the
+                // updater reported the branch version but reinstalled the old
+                // release code.
+                if ( version_compare( $tag_version, $remote_version, '>=' ) ) {
                     $remote_version = $tag_version;
-                }
-                if ( ! empty( $release_data['zipball_url'] ) ) {
-                    $download_url = $release_data['zipball_url'];
-                }
-                if ( ! empty( $release_data['body'] ) ) {
-                    $release_notes = $release_data['body'];
+                    if ( ! empty( $release_data['zipball_url'] ) ) {
+                        $download_url = $release_data['zipball_url'];
+                    }
+                    if ( ! empty( $release_data['body'] ) ) {
+                        $release_notes = $release_data['body'];
+                    }
                 }
             }
         }
