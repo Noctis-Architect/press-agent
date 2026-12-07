@@ -22,6 +22,8 @@ require_once PRESSAGENT_PLUGIN_DIR . 'includes/class-rest-api.php';
 require_once PRESSAGENT_PLUGIN_DIR . 'includes/class-action-guard.php';
 require_once PRESSAGENT_PLUGIN_DIR . 'includes/class-pages-controller.php';
 require_once PRESSAGENT_PLUGIN_DIR . 'includes/class-elementor-adapter.php';
+require_once PRESSAGENT_PLUGIN_DIR . 'includes/class-elementor-normalizer.php';
+require_once PRESSAGENT_PLUGIN_DIR . 'includes/class-design-assets.php';
 require_once PRESSAGENT_PLUGIN_DIR . 'includes/class-generic-settings.php';
 require_once PRESSAGENT_PLUGIN_DIR . 'includes/class-debug-log-parser.php';
 require_once PRESSAGENT_PLUGIN_DIR . 'includes/class-security-audit.php';
@@ -53,6 +55,7 @@ function pressagent_init() {
     new PressAgent_Auth();
     new PressAgent_REST_API();
     PressAgent_Updater::init();
+    PressAgent_Design_Assets::init();
 }
 add_action( 'plugins_loaded', 'pressagent_init' );
 

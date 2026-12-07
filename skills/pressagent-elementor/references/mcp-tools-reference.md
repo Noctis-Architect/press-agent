@@ -69,6 +69,22 @@
 
 ---
 
+### `pressagent_html_to_elementor`
+Preferred for new sections and redesigns. Converts an HTML/CSS design into native Elementor widgets.
+
+| Param | Type | Notes |
+|---|---|---|
+| `html` | string | Full document or fragment incl. `<style>` |
+| `page_id` | number | Required for `mode: "apply"` |
+| `mode` | `preview` \| `apply` | Default `apply` when `page_id` is set |
+| `replace_all` | boolean | Replace the page layout (default append) |
+| `decisions` | object | `{ "<ref>": "skip" \| "shortcode" \| {"icon":"fas fa-..."} }` from a `needs_decision` response |
+| `fallback` | `ask` \| `skip` \| `shortcode` | Default `ask`; use `shortcode` only with the user's consent |
+| `direction` | `auto` \| `rtl` \| `ltr` | Used when the HTML sets none |
+| `verify` | boolean | Screenshots of original HTML vs Elementor page (default true) |
+
+Responses: `status: "needs_decision"` (nothing written; ask the user about each `pending` item), `"preview"` (JSON path), `"applied"` (`css_target`, `html_blocks`, `auto_fixes`, `css_layer`, `verification`).
+
 ### `pressagent_add_elementor_section`
 افزودن یک کانتینر/سکشن جدید به انتهای برگه یا بازنویسی کامل چیدمان.
 

@@ -83,6 +83,23 @@ export class WPClient {
     return this.request(`/pressagent/v1/elementor/${pageId}/section`, "POST", sectionData);
   }
 
+  async getPageCss(pageId: number) {
+    return this.request(`/pressagent/v1/elementor/${pageId}/css`);
+  }
+
+  async setPageCss(pageId: number, css: string, mode: "replace" | "append" = "replace") {
+    return this.request(`/pressagent/v1/elementor/${pageId}/css`, "POST", { css, mode });
+  }
+
+  async saveHtmlBlock(html: string, css: string, title: string, blockId?: number) {
+    return this.request<{ block_id: number; shortcode: string; edit_url: string }>("/pressagent/v1/html-blocks", "POST", {
+      html,
+      css,
+      title,
+      ...(blockId ? { block_id: blockId } : {})
+    });
+  }
+
   // Performance
   async performanceAudit() {
     return this.request("/pressagent/v1/performance/audit");

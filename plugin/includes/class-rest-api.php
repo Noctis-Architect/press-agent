@@ -67,6 +67,42 @@ class PressAgent_REST_API {
             'permission_callback' => function( $request ) { return PressAgent_Auth::has_scope( $request, 'elementor:write' ); }
         ) );
 
+        // Design assets (HTML -> Elementor converter)
+        register_rest_route( $namespace, '/elementor/(?P<page_id>\d+)/css', array(
+            array(
+                'methods' => WP_REST_Server::READABLE,
+                'callback' => function( $request ) {
+                    return rest_ensure_response( PressAgent_Design_Assets::get_page_css( $request->get_param( 'page_id' ) ) );
+                },
+                'permission_callback' => function( $request ) { return PressAgent_Auth::has_scope( $request, 'elementor:read' ); }
+            ),
+            array(
+                'methods' => WP_REST_Server::CREATABLE,
+                'callback' => function( $request ) {
+                    $params = $request->get_json_params();
+                    $mode = ( isset( $params['mode'] ) && 'append' === $params['mode'] ) ? 'append' : 'replace';
+                    $result = PressAgent_Design_Assets::set_page_css( $request->get_param( 'page_id' ), $params['css'] ?? '', $mode );
+                    return is_wp_error( $result ) ? $result : rest_ensure_response( $result );
+                },
+                'permission_callback' => function( $request ) { return PressAgent_Auth::has_scope( $request, 'elementor:write' ); }
+            )
+        ) );
+
+        register_rest_route( $namespace, '/html-blocks', array(
+            'methods' => WP_REST_Server::CREATABLE,
+            'callback' => function( $request ) {
+                $params = $request->get_json_params();
+                $result = PressAgent_Design_Assets::save_block(
+                    $params['html'] ?? '',
+                    $params['css'] ?? '',
+                    isset( $params['title'] ) ? sanitize_text_field( wp_unslash( $params['title'] ) ) : '',
+                    isset( $params['block_id'] ) ? absint( $params['block_id'] ) : 0
+                );
+                return is_wp_error( $result ) ? $result : rest_ensure_response( $result );
+            },
+            'permission_callback' => function( $request ) { return PressAgent_Auth::has_scope( $request, 'elementor:write' ); }
+        ) );
+
         // Plugin lifecycle
         register_rest_route( $namespace, '/plugins', array(
             'methods' => WP_REST_Server::READABLE,

@@ -18,7 +18,17 @@ import { registerFormsTools } from "./tools/forms.js";
 import { registerSeoTools } from "./tools/seo.js";
 import { registerPerformanceTools } from "./tools/performance.js";
 import { registerWpSettingsTools } from "./tools/wp-settings.js";
+import { registerHtmlConverterTools } from "./tools/html-converter.js";
 import { registerPrompts } from "./prompts/index.js";
+
+// Sent to every MCP client on connect, so all agents follow the same Elementor workflow.
+const SERVER_INSTRUCTIONS = `PressAgent manages a WordPress site through native Elementor widgets.
+
+Designing pages or sections: write the design as HTML/CSS and call pressagent_html_to_elementor. It converts the HTML into native, editable Elementor widgets (desktop/tablet/mobile) and puts styling Elementor has no control for into a scoped CSS layer. Use pressagent_update_widget for small edits and pressagent_add_elementor_section (raw JSON) only for structural tweaks.
+
+If pressagent_html_to_elementor returns status "needs_decision", nothing was saved: ask the user what to do with each pending part (skip, shortcode = exact HTML block that is not visually editable, or an icon for inline SVG), then call again with the same html and "decisions". Never choose shortcode without the user's consent.
+
+After saving, compare the returned original-vs-Elementor screenshots (desktop and mobile) and fix visible gaps. Get the user's approval before replace_all on an existing page.`;
 
 async function main() {
   const wpUrl = process.env.PRESSAGENT_WP_URL;
@@ -40,7 +50,8 @@ async function main() {
       capabilities: {
         tools: {},
         prompts: {}
-      }
+      },
+      instructions: SERVER_INSTRUCTIONS
     }
   );
 
@@ -58,6 +69,7 @@ async function main() {
 
   if (toolset("pages")) registerPagesTools(tools, handlers, client);
   if (toolset("elementor")) registerElementorTools(tools, handlers, client);
+  if (toolset("elementor")) registerHtmlConverterTools(tools, handlers, client);
   if (toolset("screenshot")) registerScreenshotTools(tools, handlers, client);
   if (toolset("theme")) registerThemeTools(tools, handlers, client);
   if (toolset("plugins")) registerPluginTools(tools, handlers, client);

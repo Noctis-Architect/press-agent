@@ -75,6 +75,10 @@ class PressAgent_Elementor_Adapter {
 
         $document = \Elementor\Plugin::$instance->documents->get( $page_id );
         if ( ! $document ) return new WP_Error( 'save_failed', 'Could not load document for saving' );
+
+        // Repair settings that Elementor would otherwise ignore silently.
+        $normalized = PressAgent_Elementor_Normalizer::normalize( $elements );
+        $elements   = $normalized['elements'];
         
         $save_result = $document->save( array( 'elements' => $elements ) );
         
@@ -95,7 +99,7 @@ class PressAgent_Elementor_Adapter {
         // Purge site caches
         PressAgent_Generic_Settings::purge_cache( 'all' );
 
-        return rest_ensure_response( array( 'message' => 'Saved successfully.' ) );
+        return rest_ensure_response( array( 'message' => 'Saved successfully.', 'auto_fixes' => $normalized['notes'] ) );
     }
 
     private static function _find_widget_recursive( &$elements, $widget_id, $new_settings ) {
@@ -122,6 +126,7 @@ class PressAgent_Elementor_Adapter {
         if ( ! $kit ) {
             return array(
                 'kit_id' => null,
+                'elementor_pro' => defined( 'ELEMENTOR_PRO_VERSION' ),
                 'colors' => array(),
                 'typography' => array(),
                 'container_width' => 1140,
@@ -158,6 +163,8 @@ class PressAgent_Elementor_Adapter {
 
         return array(
             'kit_id' => $kit->get_id(),
+            'elementor_pro' => defined( 'ELEMENTOR_PRO_VERSION' ),
+            'elementor_version' => defined( 'ELEMENTOR_VERSION' ) ? ELEMENTOR_VERSION : null,
             'colors' => $colors,
             'typography' => $typography,
             'container_width' => $settings['container_width'] ?? 1140,

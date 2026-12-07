@@ -137,6 +137,7 @@
 | **Elementor Builder** | `pressagent_get_elementor_layout` | Retrieve the complete hierarchical JSON element tree of any Elementor page | `elementor:read` |
 | | `pressagent_update_widget` | Update settings/content of a specific Elementor widget by its ID | `elementor:write` |
 | | `pressagent_add_elementor_section` | Add new containers/sections or replace entire layout with native widgets | `elementor:write` |
+| | `pressagent_html_to_elementor` | Design in HTML/CSS and convert it to native, editable Elementor widgets (responsive, scoped CSS layer, asks before any shortcode fallback) | `elementor:write` |
 | **Visual Inspection** | `pressagent_capture_screenshot` | Capture headless browser screenshots (Desktop/Tablet/Mobile) with SSRF guard | `pages:read` |
 | **Appearance** | `pressagent_theme` | Child theme status, create/switch, mode (`elementor`/`child-theme`/`hybrid`), safe file read/write, backups, restore | `theme:read` / `theme:write` |
 | **Plugin Lifecycle** | `pressagent_plugins` | Inventory, WordPress.org search, install by slug/name, activate/deactivate, update | `plugins:read` / `plugins:write` |
@@ -564,6 +565,7 @@ This project is licensed under the **MIT License** — see the [LICENSE](LICENSE
 | **طراحی با المنتور** | `pressagent_get_elementor_layout` | دریافت درخت ساختار سلسله‌مراتبی JSON المان‌ها و ابزارک‌های برگه | `elementor:read` |
 | | `pressagent_update_widget` | ویرایش محتوا و تنظیمات استایل یک ابزارک خاص بر اساس شناسه آن | `elementor:write` |
 | | `pressagent_add_elementor_section` | افزودن بخش/کانتینر جدید یا بازسازی کامل طراحی با ویجت‌های بومی | `elementor:write` |
+| | `pressagent_html_to_elementor` | طراحی با HTML/CSS و تبدیل خودکار به ویجت‌های بومی و قابل ویرایش المنتور (ریسپانسیو، لایه‌ی CSS اختصاصی، پرسیدن قبل از شورت‌کد) | `elementor:write` |
 | **بازرسی بصری** | `pressagent_capture_screenshot` | ثبت اسکرین‌شات از دید کاربر با مرورگر بدون سر (دسکتاپ/تبلت/موبایل) | `pages:read` |
 | **ظاهر و چایلد** | `pressagent_theme` | وضعیت قالب، ساخت/سوییچ چایلد، حالت ظاهری، ویرایش امن فایل، بکاپ و بازگردانی | `theme:read` / `theme:write` |
 | **چرخه پلاگین** | `pressagent_plugins` | فهرست، جست‌وجو در WordPress.org، نصب با اسلاگ/نام، فعال/غیرفعال و آپدیت | `plugins:read` / `plugins:write` |

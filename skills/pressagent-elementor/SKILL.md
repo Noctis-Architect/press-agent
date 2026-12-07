@@ -15,6 +15,10 @@ description: >-
 
 ---
 
+> **طراحی جدید یا بازطراحی:** روش ترجیحی، نوشتن طرح با HTML/CSS و تبدیل آن با `pressagent_html_to_elementor` است (اسکیل `pressagent-html-design`). خروجی ویجت بومی و قابل ویرایش است و کیفیت طراحی حفظ می‌شود. اگر ابزار `needs_decision` برگرداند، برای بخش‌های غیرقابل تبدیل حتماً از کاربر بپرسید (حذف / شورت‌کد / آیکون).
+
+---
+
 ## ۱. گردش‌کار یکپارچه (Integrated Workflow)
 
 ```mermaid
@@ -24,7 +28,7 @@ flowchart TD
     C -- بله --> D[طرح سناریوها و مشورت با کاربر]
     D --> E[تایید طرح منتخب توسط کاربر]
     C -- خیر --> E
-    E --> F[فراخوانی pressagent_add_elementor_section یا pressagent_update_widget]
+    E --> F[طرح جدید: pressagent_html_to_elementor / ویرایش جزئی: pressagent_update_widget]
     F --> G[دریافت خودکار نتیجه، پاکسازی کش و مسیر اسکرین‌شات در پاسخ ابزار]
     G --> H[مشاهده تصویر با view_file و بازرسی کیفیت بصری]
     H --> I{آیا ظاهر نیاز به اصلاح دارد؟}
